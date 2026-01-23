@@ -7,11 +7,20 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useExamStore } from '@/store/exam-store';
 import { useProgressStore } from '@/store/progress-store';
+import { useAuthStore } from '@/store/auth-store';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { examResults, getAverageAccuracy } = useExamStore();
   const { progress, getMasteryCount } = useProgressStore();
+  const { currentUser, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  };
 
   const totalQuestions = Object.keys(progress).length;
   const masteredCount = getMasteryCount(5);
@@ -69,17 +78,30 @@ export default function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-2 gradient-text">학습 대시보드</h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                학습 진행 상황과 통계를 한눈에 확인하세요
-              </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-4xl font-bold mb-2 gradient-text">학습 대시보드</h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                  {currentUser?.username}님, 학습 진행 상황과 통계를 한눈에 확인하세요
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {currentUser?.role === 'teacher' && (
+                  <Link href="/teacher/dashboard">
+                    <Button variant="secondary">교사 대시보드</Button>
+                  </Link>
+                )}
+                <Link href="/ranking">
+                  <Button variant="outline">랭킹</Button>
+                </Link>
+                <Link href="/">
+                  <Button variant="outline">홈으로</Button>
+                </Link>
+                <Button variant="ghost" onClick={handleLogout}>
+                  로그아웃
+                </Button>
+              </div>
             </div>
-            <Link href="/">
-              <Button variant="outline">홈으로</Button>
-            </Link>
-          </div>
         </motion.div>
 
         {/* Progress Overview */}
@@ -266,9 +288,10 @@ export default function DashboardPage() {
                     학습하기
                   </Button>
                 </Link>
-                <Link href="/">
+                <Link href="/ranking">
                   <Button variant="outline" className="w-full">
-                    홈으로
+                    <Award className="w-5 h-5 mr-2" />
+                    랭킹
                   </Button>
                 </Link>
               </div>

@@ -38,6 +38,7 @@ export interface UserAnswer {
 export interface ExamResult {
   id: string;
   examId: string;
+  userId: string; // 사용자 ID
   level: GedLevel;
   subject: string;
   totalQuestions: number;

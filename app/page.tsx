@@ -5,9 +5,12 @@ import { BookOpen, Brain, TrendingUp, Award, Target, BarChart3, CheckCircle2, Cl
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { useAuthStore } from '@/store/auth-store';
 import Link from 'next/link';
 
 export default function Home() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const currentUser = useAuthStore((state) => state.currentUser);
   const features = [
     {
       icon: BookOpen,
@@ -78,18 +81,36 @@ export default function Home() {
             체계적이고 효율적인 검정고시 준비를 시작하세요.
           </p>
           <div className="flex gap-4 justify-center">
-            <Link href="/exam">
-              <Button size="lg" variant="primary">
-                <Target className="w-5 h-5 mr-2" />
-                시험 시작하기
-              </Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button size="lg" variant="outline">
-                <BarChart3 className="w-5 h-5 mr-2" />
-                대시보드
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link href="/exam">
+                  <Button size="lg" variant="primary">
+                    <Target className="w-5 h-5 mr-2" />
+                    시험 시작하기
+                  </Button>
+                </Link>
+                <Link href="/dashboard">
+                  <Button size="lg" variant="outline">
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    대시보드
+                  </Button>
+                </Link>
+                {currentUser?.role === 'teacher' && (
+                  <Link href="/teacher/dashboard">
+                    <Button size="lg" variant="secondary">
+                      <BarChart3 className="w-5 h-5 mr-2" />
+                      교사 대시보드
+                    </Button>
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link href="/auth/login">
+                <Button size="lg" variant="primary">
+                  로그인
+                </Button>
+              </Link>
+            )}
           </div>
         </motion.div>
 
@@ -120,11 +141,19 @@ export default function Home() {
                     <CardDescription>{level.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link href={`/exam?level=${level.code}`}>
-                      <Button variant="primary" className="w-full">
-                        시작하기
-                      </Button>
-                    </Link>
+                    {isAuthenticated ? (
+                      <Link href={`/exam?level=${level.code}`}>
+                        <Button variant="primary" className="w-full">
+                          시작하기
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Link href="/auth/login">
+                        <Button variant="primary" className="w-full">
+                          로그인 후 시작
+                        </Button>
+                      </Link>
+                    )}
                   </CardContent>
                 </Card>
               </motion.div>

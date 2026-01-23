@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useExamStore } from '@/store/exam-store';
 import { useProgressStore } from '@/store/progress-store';
+import { useAuthStore } from '@/store/auth-store';
 import { sampleQuestions } from '@/data/sample-questions';
 import type { GedQuestion, UserAnswer, ExamResult, GedLevel } from '@/types/ged';
 import Link from 'next/link';
@@ -58,9 +59,11 @@ export default function ExamPage() {
       const correctAnswers = newAnswers.filter((a) => a.isCorrect).length;
       const accuracy = (correctAnswers / questions.length) * 100;
 
+      const currentUser = useAuthStore.getState().currentUser;
       const result: ExamResult = {
         id: `exam-${Date.now()}`,
         examId: `exam-${level}-${Date.now()}`,
+        userId: currentUser?.id || 'anonymous',
         level,
         subject: currentQuestion.subject,
         totalQuestions: questions.length,

@@ -19,10 +19,17 @@ export const useExamStore = create<ExamStore>()(
       examResults: [],
       currentExam: null,
 
-      addExamResult: (result) =>
-        set((state) => ({
-          examResults: [result, ...state.examResults],
-        })),
+      addExamResult: (result) => {
+        // userId가 없으면 현재 로그인한 사용자 ID 추가
+        const currentUser = useAuthStore.getState().currentUser;
+        const resultWithUserId = {
+          ...result,
+          userId: result.userId || currentUser?.id || 'anonymous',
+        };
+        return set((state) => ({
+          examResults: [resultWithUserId, ...state.examResults],
+        }));
+      },
 
       setCurrentExam: (exam) =>
         set({
